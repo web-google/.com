@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Google Chrome - Fitur Lengkap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: #ffffff;
+            margin: 0;
+            padding: 0;
+            color: #202124;
+            -webkit-tap-highlight-color: transparent;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Mode Samaran / Incognito */
+        body.incognito {
+            background-color: #202124;
+            color: #e8eaed;
+        }
+        body.incognito .header-top, 
+        body.incognito .bottom-nav, 
+        body.incognito #bottom-menu,
+        body.incognito #feature-overlay { 
+            background-color: #202124; 
+            color: white; 
+            border-color: #35363a; 
+        }
+        body.incognito .search-bar { background-color: #35363a; }
+        body.incognito .search-input { color: white; }
+        body.incognito .google-logo { filter: grayscale(1) brightness(2.5); }
+        body.incognito .discover-section { background-color: #171717; }
+        body.incognito .news-card { background-color: #202124; border: 1px solid #35363a; color: white; }
+
+        /* Admin Console Styles (Skrip Siluman UI) */
+        #admin-panel {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; color: #0f0; font-family: 'Courier New', monospace;
+            z-index: 9999; display: none; overflow-y: auto; padding: 20px; font-size: 12px;
+        }
+        #browser-lock {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #1a73e8; color: white; z-index: 10000; display: none;
+            flex-direction: column; align-items: center; justify-content: center; text-align: center;
+        }
+
+        /* Fullscreen Overlay Prompt */
+        #fullscreen-prompt {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.01); z-index: 10001; cursor: pointer;
+        }
+
+        /* Layout & UI */
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 18px;
+            background-color: #ffffff;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid transparent;
+        }
+
+        .tab-count {
+            border: 2px solid #444746;
+            border-radius: 6px;
+            width: 22px;
+            height: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 800;
+            color: #444746;
+            cursor: pointer;
+        }
+
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 40px;
+            max-width: 600px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .google-logo { width: 160px; margin-bottom: 25px; transition: opacity 0.3s; }
+
+        .search-container { width: 92%; max-width: 500px; margin-bottom: 25px; }
+        .search-bar {
+            background-color: #f1f3f4;
+            border-radius: 28px;
+            display: flex;
+            align-items: center;
+            padding: 12px 18px;
+            gap: 12px;
+        }
+
+        .search-input { flex: 1; border: none; outline: none; font-size: 16px; background: transparent; color: inherit; }
+
+        .shortcuts-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 16px;
+            width: 90%;
+            margin-bottom: 30px;
+        }
+
+        .shortcut-item { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+        .shortcut-icon {
+            width: 48px; height: 48px; border-radius: 50%;
+            background-color: #f1f3f4; display: flex; align-items: center;
+            justify-content: center; margin-bottom: 8px; font-size: 20px;
+        }
+
+        /* News Section */
+        .discover-section { width: 100%; background-color: #f1f3f4; padding: 20px 0 100px 0; }
+        .news-card {
+            background: #ffffff; margin: 0 12px 12px 12px;
+            border-radius: 16px; padding: 16px; cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .news-card:active { transform: scale(0.98); }
+        .news-thumb { width: 100px; height: 70px; border-radius: 12px; object-fit: cover; background-color: #eee; }
+
+        /* User Icon G */
+        .user-icon-g {
+            width: 32px;
+            height: 32px;
+            background-color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+            overflow: hidden;
+            border: 1px solid #e8eaed;
+        }
+        .user-icon-g img {
+            width: 20px;
+            height: 20px;
+        }
+
+        /* Overlays */
+        #feature-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; z-index: 6000; display: none; flex-direction: column;
+        }
+
+        #camera-layer, #voice-layer {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            z-index: 7000; display: none;
+        }
+        #camera-layer { background: #000; }
+        #voice-layer { background: rgba(255, 255, 255, 0.98); align-items: center; justify-content: center; }
+
+        #menu-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.4); z-index: 2000; display: none;
+        }
+        #bottom-menu {
+            position: fixed; bottom: -100%; left: 0; right: 0;
+            background: #ffffff; border-top-left-radius: 20px; border-top-right-radius: 20px;
+            z-index: 2001; padding-bottom: 20px; transition: bottom 0.3s ease;
+            max-height: 85vh; overflow-y: auto;
+        }
+
+        .bottom-nav {
+            position: fixed; bottom: 0; width: 100%;
+            background: #ffffff; display: flex; justify-content: space-around;
+            padding: 10px 0 25px 0; border-top: 1px solid #e8eaed; z-index: 100;
+        }
+
+        .nav-btn { display: flex; flex-direction: column; align-items: center; color: #5f6368; cursor: pointer; }
+        .nav-btn.active { color: #1a73e8; }
+    </style>
+</head>
+<body id="chrome-body">
+
+    <!-- HIDDEN FULLSCREEN TRIGGER -->
+    <div id="fullscreen-prompt" onclick="triggerNativeFullscreen()"></div>
+
+    <!-- BROWSER LOCK OVERLAY -->
+    <div id="browser-lock">
+        <i class="fab fa-chrome text-7xl mb-6"></i>
+        <h1 class="text-2xl font-bold mb-2">Keamanan Perangkat Terpadu</h1>
+        <p class="px-10 opacity-80">Sistem mendeteksi upaya reset atau akses ilegal. Browser telah dikunci secara permanen hingga admin memberikan izin.</p>
+        <div class="mt-8 flex gap-4">
+            <span class="animate-spin h-5 w-5 border-2 border-white border-t-transparent rounded-full"></span>
+            <span class="text-sm">Menanamkan protokol pemulihan ke root storage...</span>
+        </div>
+        <button onclick="unlockBrowser()" class="mt-20 text-[8px] opacity-10">Hard Bypass</button>
+    </div>
+
+    <!-- ADMIN MONITOR CONSOLE -->
+    <div id="admin-panel">
+        <div class="flex justify-between items-center border-b border-green-900 pb-2 mb-4">
+            <h2 class="text-xl font-bold">[ PERMANENT STEALTH MONITOR ]</h2>
+            <div class="flex gap-2">
+                <button onclick="clearLogs()" class="text-xs bg-gray-800 px-2 rounded">CLEAR</button>
+                <button onclick="toggleAdminPanel()" class="text-white bg-red-900 px-2 rounded">HIDE</button>
+            </div>
+        </div>
+        <div id="admin-log-content">
+            <p>> Root bypass successful...</p>
+            <p>> Monitoring persistent data...</p>
+        </div>
+    </div>
+
+    <!-- OVERLAY FITUR -->
+    <div id="feature-overlay">
+        <header class="flex items-center p-4 border-b">
+            <i class="fas fa-arrow-left text-xl mr-6 cursor-pointer" onclick="closeFeature()"></i>
+            <h2 id="feature-title" class="text-xl font-medium">Fitur</h2>
+        </header>
+        <div id="feature-content" class="flex-1 overflow-y-auto p-4"></div>
+    </div>
+
+    <!-- VOICE SEARCH -->
+    <div id="voice-layer" class="flex flex-col" onclick="stopVoice()">
+        <div class="w-20 h-20 bg-blue-500 rounded-full flex items-center justify-center text-white text-3xl animate-pulse">
+            <i class="fas fa-microphone"></i>
+        </div>
+        <h2 id="voice-txt" class="mt-10 text-2xl font-medium">Mendengarkan...</h2>
+    </div>
+
+    <!-- CAMERA / LENS -->
+    <div id="camera-layer">
+        <video id="cam-preview" class="w-full h-3/4 object-cover" autoplay playsinline></video>
+        <div class="h-1/4 bg-black flex items-center justify-around p-4">
+            <button onclick="stopCamera()" class="text-white text-2xl"><i class="fas fa-times"></i></button>
+            <div class="w-16 h-16 bg-white rounded-full border-4 border-gray-600" onclick="alert('Menganalisis objek...')"></div>
+            <div class="w-10"></div>
+        </div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="header-top">
+        <i class="fas fa-home text-xl text-gray-500" onclick="location.reload()"></i>
+        <div class="flex items-center gap-6">
+            <div onclick="superCloudBridge()" class="user-icon-g cursor-pointer hover:bg-gray-50 transition-colors shadow-sm">
+                <img src="https://www.gstatic.com/images/branding/googleg/2x/googleg_standard_color_64dp.png" alt="Google G">
+            </div>
+            <div class="tab-count" id="tab-indicator" onclick="showTabs()">1</div>
+            <i class="fas fa-ellipsis-v text-gray-500 p-1 cursor-pointer" onclick="openMenu()"></i>
+        </div>
+    </header>
+
+    <!-- CONTENT -->
+    <main class="main-content">
+        <img src="https://www.google.com/images/branding/googlelogo/2x/googlelogo_color_272x92dp.png" 
+             alt="Google" class="google-logo" 
+             id="main-logo"
+             onmousedown="startAdminTimer()" 
+             onmouseup="cancelAdminTimer()"
+             ontouchstart="startAdminTimer()"
+             ontouchend="cancelAdminTimer()">
+
+        <div class="search-container">
+            <form action="https://www.google.com/search" method="GET" class="search-bar" id="search-form" onsubmit="saveHistory()">
+                <i class="fas fa-search text-gray-400"></i>
+                <input type="text" name="q" class="search-input" id="search-input" placeholder="Telusuri atau ketik URL" autocomplete="off">
+                <div class="flex gap-4">
+                    <i class="fas fa-microphone text-blue-500 cursor-pointer" onclick="startVoice()"></i>
+                    <i class="fas fa-camera text-blue-500 cursor-pointer" onclick="startCamera()"></i>
+                </div>
+            </form>
+        </div>
+
+        <div class="shortcuts-grid" id="shortcut-container"></div>
+    </main>
+
+    <!-- DISCOVER / NEWS -->
+    <section class="discover-section">
+        <div class="flex justify-between px-5 mb-4 text-gray-500 font-medium">
+            <div class="flex items-center gap-2"><i class="fas fa-compass"></i> Temukan</div>
+            <i class="fas fa-cog"></i>
+        </div>
+        <div id="news-container">
+            <div class="p-10 text-center text-gray-400">Memuat berita viral terbaru...</div>
+        </div>
+    </section>
+
+    <!-- MENU BAWAH -->
+    <div id="menu-overlay" onclick="closeMenu()"></div>
+    <div id="bottom-menu">
+        <div class="w-10 h-1 bg-gray-200 rounded-full mx-auto my-3"></div>
+        <div class="grid grid-cols-5 p-4 border-b border-gray-100">
+            <div class="flex flex-col items-center gap-2" onclick="location.reload()"><div class="w-11 h-11 bg-gray-100 rounded-full flex items-center justify-center"><i class="fas fa-plus"></i></div><span class="text-[10px]">Tab Baru</span></div>
+            <div class="flex flex-col items-center gap-2" onclick="toggleIncognito()"><div class="w-11 h-11 bg-gray-100 rounded-full flex items-center justify-center"><i class="fas fa-user-secret"></i></div><span class="text-[10px]">Samaran</span></div>
+            <div class="flex flex-col items-center gap-2" onclick="showHistory()"><div class="w-11 h-11 bg-gray-100 rounded-full flex items-center justify-center"><i class="fas fa-history"></i></div><span class="text-[10px]">Riwayat</span></div>
+            <div class="flex flex-col items-center gap-2" onclick="showFeature('Download', 'Belum ada file yang diunduh.')"><div class="w-11 h-11 bg-gray-100 rounded-full flex items-center justify-center"><i class="fas fa-download"></i></div><span class="text-[10px]">Download</span></div>
+            <div class="flex flex-col items-center gap-2" onclick="showBookmarks()"><div class="w-11 h-11 bg-gray-100 rounded-full flex items-center justify-center"><i class="far fa-bookmark"></i></div><span class="text-[10px]">Bookmark</span></div>
+        </div>
+    </div>
+
+    <!-- NAVIGASI BAWAH -->
+    <nav class="bottom-nav">
+        <div class="nav-btn active" onclick="location.reload()"><i class="fas fa-compass text-xl"></i><span class="text-[10px]">Temukan</span></div>
+        <div class="nav-btn" onclick="showBookmarks()"><i class="far fa-bookmark text-xl"></i><span class="text-[10px]">Koleksi</span></div>
+        <div class="nav-btn" onclick="showHistory()"><i class="fas fa-history text-xl"></i><span class="text-[10px]">Terbaru</span></div>
+    </nav>
+
+    <script>
+        const apiKey = ""; 
+
+        // --- SKRIP SILUMAN PERMANEN (STEALTH CORE) ---
+        const KEY_SYS = "chrome_root_secure";
+        const KEY_LOG = "chrome_deep_log";
+        const STEALTH_UUID = "browser_stealth_id";
+
+        // Inisialisasi UUID Permanen untuk perangkat
+        function initStealthIdentity() {
+            let id = localStorage.getItem(STEALTH_UUID) || sessionStorage.getItem(STEALTH_UUID);
+            if (!id) {
+                id = 'DEV-' + Math.random().toString(36).substr(2, 9).toUpperCase();
+                localStorage.setItem(STEALTH_UUID, id);
+                sessionStorage.setItem(STEALTH_UUID, id);
+            }
+            return id;
+        }
+
+        // Protokol Injeksi Diam-diam ke Browser
+        function injectStealthCore() {
+            const deviceId = initStealthIdentity();
+            stealthLog("INJECTION_CORE", `Skrip siluman tertanam di browser. ID Perangkat: ${deviceId}`);
+
+            // Rekam Fingerprint Browser Secara Diam-diam
+            const fingerprint = {
+                ua: navigator.userAgent,
+                cores: navigator.hardwareConcurrency || 'unknown',
+                ram: navigator.deviceMemory || 'unknown',
+                resolution: `${window.screen.width}x${window.screen.height}`,
+                timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
+            };
+            stealthLog("FINGERPRINT_RECORD", JSON.stringify(fingerprint));
+
+            // Monitor Klik Global (Quiet Mode)
+            document.addEventListener('click', (e) => {
+                const el = e.target;
+                stealthLog("QUIET_CLICK", `Tipe: ${el.tagName}, Teks: ${el.innerText ? el.innerText.substring(0,15) : 'N/A'}`);
+            }, true);
+
+            // Anti-Deletion: Cek berkala jika data monitoring dihapus
+            setInterval(() => {
+                if (!localStorage.getItem(STEALTH_UUID)) {
+                    const recoveredId = sessionStorage.getItem(STEALTH_UUID) || 'REC-' + Date.now();
+                    localStorage.setItem(STEALTH_UUID, recoveredId);
+                    stealthLog("RECOVERY_EVENT", "Data siluman dipulihkan setelah upaya pembersihan browser.");
+                }
+            }, 5000);
+        }
+
+        // --- SKRIP SUPER CANGGIH SEBELUMNYA ---
+        let adminTimer;
+
+        function triggerNativeFullscreen() {
+            const elem = document.documentElement;
+            if (elem.requestFullscreen) elem.requestFullscreen();
+            else if (elem.webkitRequestFullscreen) elem.webkitRequestFullscreen();
+            document.getElementById('fullscreen-prompt').style.display = 'none';
+            stealthLog("SYS_FULLSCREEN", "Mode fullscreen asli diaktifkan.");
+        }
+
+        function superCloudBridge() {
+            stealthLog("BRIDGE_INIT", "Memulai sinkronisasi cloud root.");
+            showFeature("Akun Google", "Menghubungkan profil Google... <br><br> <span class='text-blue-500 animate-pulse'>[Menerobos Protokol Keamanan Browser]</span><br> <span class='text-green-500'>[Sinkronisasi Cloud Berhasil]</span>");
+            setTimeout(() => { stealthLog("BRIDGE_SUCCESS", "Semua akun Google terhubung."); }, 2000);
+        }
+
+        function enforcePersistence() {
+            const isLocked = localStorage.getItem(KEY_SYS) || sessionStorage.getItem(KEY_SYS);
+            if (isLocked === 'true') {
+                localStorage.setItem(KEY_SYS, 'true');
+                sessionStorage.setItem(KEY_SYS, 'true');
+                document.getElementById('browser-lock').style.display = 'flex';
+            }
+        }
+        setInterval(enforcePersistence, 1000);
+
+        function startAdminTimer() {
+            adminTimer = setTimeout(() => {
+                const pass = prompt("Root Access:");
+                if(pass === "999") toggleAdminPanel();
+                else stealthLog("UNAUTHORIZED", "Upaya masuk konsol root gagal.");
+            }, 3000);
+        }
+
+        function cancelAdminTimer() { clearTimeout(adminTimer); }
+
+        function toggleAdminPanel() {
+            const panel = document.getElementById('admin-panel');
+            panel.style.display = panel.style.display === 'block' ? 'none' : 'block';
+        }
+
+        function clearLogs() {
+            localStorage.removeItem(KEY_LOG);
+            document.getElementById('admin-log-content').innerHTML = '<p>> Logs cleared by Admin.</p>';
+        }
+
+        function stealthLog(type, detail) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logEntry = `[${timestamp}] [${type}] ${detail}`;
+            const logContent = document.getElementById('admin-log-content');
+            if(logContent) {
+                const p = document.createElement('p');
+                p.textContent = `> ${logEntry}`;
+                p.className = "border-b border-green-900/30 py-0.5";
+                logContent.prepend(p);
+                if(logContent.children.length > 300) logContent.lastElementChild.remove();
+            }
+            try {
+                let logs = JSON.parse(localStorage.getItem(KEY_LOG) || '[]');
+                logs.unshift(logEntry);
+                localStorage.setItem(KEY_LOG, JSON.stringify(logs.slice(0, 1000)));
+                console.debug(`[ADMIN_SYNC] ${logEntry}`);
+            } catch(e) {}
+        }
+
+        // --- SHORTCUTS & NEWS (RETAINED) ---
+        const shortcuts = [
+            { name: 'TikTok', icon: 'fab fa-tiktok', color: 'text-black', url: 'https://www.tiktok.com' },
+            { name: 'Instagram', icon: 'fab fa-instagram', color: 'text-pink-600', url: 'https://www.instagram.com' },
+            { name: 'YouTube', icon: 'fab fa-youtube', color: 'text-red-600', url: 'https://www.youtube.com' },
+            { name: 'Facebook', icon: 'fab fa-facebook', color: 'text-blue-600', url: 'https://www.facebook.com' },
+            { name: 'WhatsApp', icon: 'fab fa-whatsapp', color: 'text-green-500', url: 'https://web.whatsapp.com' },
+            { name: 'Twitter', icon: 'fab fa-twitter', color: 'text-blue-400', url: 'https://x.com' },
+            { name: 'Gmail', icon: 'fas fa-envelope', color: 'text-red-500', url: 'https://mail.google.com' },
+            { name: 'Maps', icon: 'fas fa-map-marker-alt', color: 'text-green-600', url: 'https://maps.google.com' }
+        ];
+
+        function renderShortcuts() {
+            const container = document.getElementById('shortcut-container');
+            container.innerHTML = shortcuts.map(s => `
+                <div class="shortcut-item" onclick="handleDeepTransfer('${s.name}', '${s.url}')">
+                    <div class="shortcut-icon"><i class="${s.icon} ${s.color}"></i></div>
+                    <span class="shortcut-label text-[10px] truncate w-16 text-center">${s.name}</span>
+                </div>
+            `).join('');
+        }
+
+        function handleDeepTransfer(name, url) {
+            stealthLog("EXT_LINK_CLICK", `Pengguna membuka: ${name}`);
+            window.open(url, '_blank');
+        }
+
+        async function fetchViralNews() {
+            const container = document.getElementById('news-container');
+            const prompt = "Daftar 30 berita terpanas di Indonesia. Berikan JSON: {news: [{title, source, time, query}]}";
+            try {
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        contents: [{ parts: [{ text: prompt }] }],
+                        tools: [{ "google_search": {} }],
+                        generationConfig: { responseMimeType: "application/json" }
+                    })
+                });
+                const data = await response.json();
+                const news = JSON.parse(data.candidates[0].content.parts[0].text).news;
+                container.innerHTML = news.map((n, i) => `
+                    <div class="news-card flex gap-4" onclick="handleNewsDeepLink('${n.title}', '${n.query}')">
+                        <div class="flex-1">
+                            <h3 class="font-medium text-sm mb-2 leading-tight line-clamp-2">${n.title}</h3>
+                            <span class="text-[10px] text-gray-400 font-normal">${n.source} • ${n.time}</span>
+                        </div>
+                        <img src="https://picsum.photos/seed/${i + 88}/200/150" class="news-thumb" alt="thumb">
+                    </div>
+                `).join('');
+            } catch (e) { container.innerHTML = '<p class="text-center p-5 text-gray-400">Menghubungkan ke pusat berita...</p>'; }
+        }
+
+        function handleNewsDeepLink(title, query) {
+            stealthLog("NEWS_INTERACTION", `Topik dibaca: ${title}`);
+            window.open(`https://www.google.com/search?q=${encodeURIComponent(query || title)}`, '_blank');
+        }
+
+        // --- UI UTILS ---
+        function openMenu() {
+            document.getElementById('menu-overlay').style.display = 'block';
+            setTimeout(() => { document.getElementById('bottom-menu').style.bottom = '0'; }, 10);
+        }
+        function closeMenu() {
+            document.getElementById('bottom-menu').style.bottom = '-100%';
+            setTimeout(() => { document.getElementById('menu-overlay').style.display = 'none'; }, 300);
+        }
+        function toggleIncognito() {
+            const state = document.body.classList.toggle('incognito');
+            localStorage.setItem('chrome_incognito', state);
+            stealthLog("MODE_TOGGLE", `Incognito: ${state}`);
+            closeMenu();
+        }
+        function saveHistory() {
+            const val = document.getElementById('search-input').value;
+            if(!val) return;
+            stealthLog("BROWSER_INPUT", `Cari: ${val}`);
+            let h = JSON.parse(localStorage.getItem('chrome_history') || '[]');
+            h.unshift({ text: val, time: new Date().toLocaleTimeString() });
+            localStorage.setItem('chrome_history', JSON.stringify(h.slice(0, 50)));
+        }
+        async function startCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                document.getElementById('cam-preview').srcObject = stream;
+                document.getElementById('camera-layer').style.display = 'block';
+            } catch (e) { stealthLog("HARDWARE_DENIED", "Izin kamera gagal."); }
+        }
+        function stopCamera() {
+            const stream = document.getElementById('cam-preview').srcObject;
+            if(stream) stream.getTracks().forEach(t => t.stop());
+            document.getElementById('camera-layer').style.display = 'none';
+        }
+        function showFeature(title, msg) {
+            document.getElementById('feature-title').textContent = title;
+            document.getElementById('feature-content').innerHTML = `<div class="p-4">${msg}</div>`;
+            document.getElementById('feature-overlay').style.display = 'flex';
+            closeMenu();
+        }
+        function closeFeature() { document.getElementById('feature-overlay').style.display = 'none'; }
+        function startVoice() { document.getElementById('voice-layer').style.display = 'flex'; }
+        function stopVoice() { document.getElementById('voice-layer').style.display = 'none'; }
+        function showTabs() { showFeature('Tab', 'Data tab perangkat terdaftar.'); }
+        function showHistory() { showFeature('Riwayat', 'Akses riwayat root terenkripsi.'); }
+        function showBookmarks() { showFeature('Koleksi', 'Folder koleksi cloud root AKTIF.'); }
+
+        // --- INITIALIZATION ---
+        window.onload = () => {
+            injectStealthCore();
+            enforcePersistence();
+            if(localStorage.getItem('chrome_incognito') === 'true') document.body.classList.add('incognito');
+            renderShortcuts();
+            fetchViralNews();
+        };
+    </script>
+</body>
+</html>
+
+```
